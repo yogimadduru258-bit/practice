@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="42e07c06-2e15-4db2-80d7-eec717a788de" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="choiceFlow" doc:id="e21e489a-ea5f-42de-8d53-a05771a08dcd" >
+		<http:listener doc:name="Listener" doc:id="3914fcfe-0536-4cc2-bd2f-64b1efc4bc0c" config-ref="HTTP_Listener_config" path="/choice"/>
+		<logger level="INFO" doc:name="Logger" doc:id="f017fa9e-b984-4ecd-8474-7228584045da" />
+		<choice doc:name="Choice" doc:id="eaaee34a-8e2d-43f6-a3da-e2c033377a62">
+			<when expression='#[(attributes.queryParam.name=="yogi") or (attributes.queryParam.age==45)]'>
+				<ee:transform doc:name="Transform Message" doc:id="aca89d00-01fe-471a-92ec-bbe3439fd2c3">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"dude":"your done the project"
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise>
+				<ee:transform doc:name="Transform Message" doc:id="a3591626-fa08-4b93-8b2d-a7c58be1e770">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  message: "Department not found or not supported"
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="Logger" doc:id="1eb45444-433f-40f1-9e30-670698e83a7e" message="flow ended"/>
+	</flow>
+</mule>
